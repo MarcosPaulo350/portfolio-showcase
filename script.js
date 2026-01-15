@@ -1,6 +1,6 @@
 // ============================================
-// PREMIUM DEVELOPER PORTFOLIO - JAVASCRIPT
-// Author: Full-Stack Developer
+// DEMO LANDING PAGE - JAVASCRIPT
+// Modern Business System Showcase
 // ============================================
 
 // ============================================
@@ -10,16 +10,16 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
-        
+
         if (target) {
             const navHeight = document.querySelector('.navbar').offsetHeight;
             const targetPosition = target.offsetTop - navHeight;
-            
+
             window.scrollTo({
                 top: targetPosition,
                 behavior: 'smooth'
             });
-            
+
             // Close mobile menu if open
             const navMenu = document.getElementById('navMenu');
             const menuToggle = document.getElementById('menuToggle');
@@ -58,14 +58,13 @@ let lastScroll = 0;
 
 window.addEventListener('scroll', () => {
     const currentScroll = window.pageYOffset;
-    
-    // Add scrolled class for styling
+
     if (currentScroll > 50) {
         navbar.classList.add('scrolled');
     } else {
         navbar.classList.remove('scrolled');
     }
-    
+
     lastScroll = currentScroll;
 });
 
@@ -78,15 +77,10 @@ const observerOptions = {
 };
 
 const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, index) => {
+    entries.forEach((entry) => {
         if (entry.isIntersecting) {
-            // Add staggered delay for elements in the same section
-            const delay = index * 100;
-            setTimeout(() => {
-                entry.target.classList.add('revealed');
-            }, delay);
-            
-            // Optional: stop observing after reveal (better performance)
+            entry.target.classList.add('revealed');
+            // Optional: stop observing after reveal
             observer.unobserve(entry.target);
         }
     });
@@ -98,113 +92,66 @@ document.querySelectorAll('.scroll-reveal').forEach((element) => {
 });
 
 // ============================================
-// DYNAMIC GRADIENT BACKGROUND
+// ANIMATED COUNTER FOR STATS
 // ============================================
-let gradientAngle = 0;
+function animateCounter(element, target, duration = 2000) {
+    const start = 0;
+    const increment = target / (duration / 16); // 60fps
+    let current = start;
 
-function animateGradient() {
-    gradientAngle += 0.5;
-    // This is handled via CSS animation, but you can add more complex JS animations here if needed
+    const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+            element.textContent = target.toLocaleString();
+            clearInterval(timer);
+        } else {
+            element.textContent = Math.floor(current).toLocaleString();
+        }
+    }, 16);
 }
 
-// Uncomment if you want JavaScript-controlled gradient animation
-// setInterval(animateGradient, 50);
+// Trigger counter animation when stats section is visible
+const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const statNumbers = entry.target.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-count'));
+                animateCounter(stat, target);
+            });
+            statsObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.5 });
+
+const statsGrid = document.querySelector('.stats-grid');
+if (statsGrid) {
+    statsObserver.observe(statsGrid);
+}
 
 // ============================================
-// BUTTON HOVER EFFECTS ENHANCEMENT
+// DEMO SCREENSHOT HOVER EFFECT
 // ============================================
-const buttons = document.querySelectorAll('.btn-primary');
+const demoScreenshots = document.querySelectorAll('.demo-screenshot');
 
-buttons.forEach(button => {
-    button.addEventListener('mouseenter', function(e) {
-        const rect = this.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        // Create ripple effect
-        const ripple = document.createElement('span');
-        ripple.style.cssText = `
-            position: absolute;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            transform: translate(-50%, -50%);
-            left: ${x}px;
-            top: ${y}px;
-            pointer-events: none;
-        `;
-        
-        this.style.position = 'relative';
-        this.style.overflow = 'hidden';
-        this.appendChild(ripple);
-        
-        // Animate ripple
-        ripple.animate([
-            { width: '0px', height: '0px', opacity: 1 },
-            { width: '300px', height: '300px', opacity: 0 }
-        ], {
-            duration: 600,
-            easing: 'ease-out'
-        }).onfinish = () => ripple.remove();
+demoScreenshots.forEach(screenshot => {
+    screenshot.addEventListener('mouseenter', function () {
+        this.style.transform = 'translateY(-8px) scale(1.01)';
+    });
+
+    screenshot.addEventListener('mouseleave', function () {
+        this.style.transform = 'translateY(0) scale(1)';
     });
 });
 
 // ============================================
-// CURSOR TRAIL EFFECT (Optional Premium Touch)
+// DEBOUNCE FUNCTION
 // ============================================
-const createCursorTrail = () => {
-    const coords = { x: 0, y: 0 };
-    const circles = document.querySelectorAll('.cursor-circle');
-    
-    if (circles.length === 0) return; // Exit if no cursor elements
-    
-    circles.forEach((circle, index) => {
-        circle.x = 0;
-        circle.y = 0;
-    });
-    
-    window.addEventListener('mousemove', (e) => {
-        coords.x = e.clientX;
-        coords.y = e.clientY;
-    });
-    
-    function animateCircles() {
-        let x = coords.x;
-        let y = coords.y;
-        
-        circles.forEach((circle, index) => {
-            circle.style.left = x - 12 + 'px';
-            circle.style.top = y - 12 + 'px';
-            circle.style.transform = `scale(${(circles.length - index) / circles.length})`;
-            
-            circle.x = x;
-            circle.y = y;
-            
-            const nextCircle = circles[index + 1] || circles[0];
-            x += (nextCircle.x - x) * 0.3;
-            y += (nextCircle.y - y) * 0.3;
-        });
-        
-        requestAnimationFrame(animateCircles);
-    }
-    
-    animateCircles();
-};
-
-// Uncomment to enable cursor trail (add .cursor-circle elements to HTML first)
-// createCursorTrail();
-
-// ============================================
-// PERFORMANCE OPTIMIZATION
-// ============================================
-
-// Debounce function for scroll events
 function debounce(func, wait = 10, immediate = true) {
     let timeout;
-    return function() {
+    return function () {
         const context = this, args = arguments;
-        const later = function() {
+        const later = function () {
             timeout = null;
             if (!immediate) func.apply(context, args);
         };
@@ -216,11 +163,35 @@ function debounce(func, wait = 10, immediate = true) {
 }
 
 // ============================================
-// LAZY LOAD IMAGES (if you add images later)
+// TRACK CTA CLICKS (Analytics Ready)
+// ============================================
+const trackEvent = (category, action, label) => {
+    console.log('Analytics Event:', { category, action, label });
+
+    // Add your analytics tracking here
+    // Example: Google Analytics
+    // if (typeof gtag !== 'undefined') {
+    //     gtag('event', action, {
+    //         'event_category': category,
+    //         'event_label': label
+    //     });
+    // }
+};
+
+// Track all CTA button clicks
+document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const label = e.target.textContent.trim();
+        trackEvent('CTA', 'Click', label);
+    });
+});
+
+// ============================================
+// LAZY LOAD IMAGES
 // ============================================
 const lazyLoadImages = () => {
     const images = document.querySelectorAll('img[data-src]');
-    
+
     const imageObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -231,7 +202,7 @@ const lazyLoadImages = () => {
             }
         });
     });
-    
+
     images.forEach(img => imageObserver.observe(img));
 };
 
@@ -239,100 +210,51 @@ const lazyLoadImages = () => {
 // lazyLoadImages();
 
 // ============================================
-// SCROLL PROGRESS INDICATOR (Optional)
-// ============================================
-const createScrollProgress = () => {
-    // Create progress bar element
-    const progressBar = document.createElement('div');
-    progressBar.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 0%;
-        height: 3px;
-        background: linear-gradient(90deg, #6366f1, #8b5cf6);
-        z-index: 9999;
-        transition: width 0.1s ease-out;
-    `;
-    document.body.appendChild(progressBar);
-    
-    // Update progress on scroll
-    window.addEventListener('scroll', debounce(() => {
-        const windowHeight = window.innerHeight;
-        const documentHeight = document.documentElement.scrollHeight - windowHeight;
-        const scrolled = (window.scrollY / documentHeight) * 100;
-        progressBar.style.width = scrolled + '%';
-    }, 10));
-};
-
-// Uncomment to enable scroll progress indicator
-createScrollProgress();
-
-// ============================================
-// FORM HANDLING (when you add a contact form)
+// FORM HANDLING (for future contact form)
 // ============================================
 const handleFormSubmit = (e) => {
     e.preventDefault();
-    
-    // Get form data
+
     const formData = new FormData(e.target);
     const data = Object.fromEntries(formData);
-    
+
     console.log('Form submitted:', data);
-    
+
     // Add your form submission logic here
-    // Example: send to API, show success message, etc.
-    
-    // Show success message
-    alert('Thanks for reaching out! I\'ll get back to you soon.');
+    alert('Thank you for your interest! We\'ll be in touch soon.');
     e.target.reset();
 };
 
-// Attach to contact form when it exists
 const contactForm = document.querySelector('#contact-form');
 if (contactForm) {
     contactForm.addEventListener('submit', handleFormSubmit);
 }
 
 // ============================================
-// ANALYTICS TRACKING (Optional)
+// CONSOLE BRANDING
 // ============================================
-const trackEvent = (category, action, label) => {
-    // Add your analytics tracking here
-    console.log('Analytics Event:', { category, action, label });
-    
-    // Example: Google Analytics
-    // if (typeof gtag !== 'undefined') {
-    //     gtag('event', action, {
-    //         'event_category': category,
-    //         'event_label': label
-    //     });
-    // }
-};
+console.log('%c🚀 Business System Demo', 'font-size: 20px; font-weight: bold; color: #3b82f6;');
+console.log('%cInterested in a custom system for your business?', 'font-size: 14px; color: #64748b;');
+console.log('%cLet\'s build something great together.', 'font-size: 14px; color: #64748b;');
 
-// Track CTA clicks
-document.querySelectorAll('.btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-        const label = e.target.textContent.trim();
-        trackEvent('CTA', 'Click', label);
-    });
+// ============================================
+// PAGE LOAD PERFORMANCE TRACKING
+// ============================================
+window.addEventListener('load', () => {
+    const loadTime = performance.now();
+    console.log(`Page loaded in ${Math.round(loadTime)}ms`);
+
+    // Track load time (for analytics)
+    trackEvent('Performance', 'PageLoad', `${Math.round(loadTime)}ms`);
 });
-
-// ============================================
-// CONSOLE MESSAGE (Brand Touch)
-// ============================================
-console.log('%c👋 Hey there!', 'font-size: 20px; font-weight: bold; color: #6366f1;');
-console.log('%cLooking at the code? I like your style.', 'font-size: 14px; color: #9ca3af;');
-console.log('%cLet\'s build something great together.', 'font-size: 14px; color: #9ca3af;');
 
 // ============================================
 // INITIALIZATION
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('Portfolio initialized successfully! 🚀');
-    
+    console.log('Demo landing page initialized successfully! ✨');
+
     // Add any initialization code here
-    // Example: Load dynamic content, initialize third-party libraries, etc.
 });
 
 // ============================================
@@ -342,7 +264,6 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         trackEvent,
         debounce,
-        lazyLoadImages,
-        createScrollProgress
+        animateCounter
     };
 }
